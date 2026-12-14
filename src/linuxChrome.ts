@@ -66,11 +66,15 @@ export class LinuxChromeBrowserFinder implements IBrowserFinder {
       '/usr/bin',
       '/opt/google', // Chromebook location, vscode #198192
     ];
-    desktopInstallationFolders.forEach((folder) => {
-      for (const bin in this.findChromeExecutables(folder)) {
-        installations.add(bin);
+    for (const folder of desktopInstallationFolders) {
+      try {
+        for (const bin of await this.findChromeExecutables(folder)) {
+          installations.add(bin);
+        }
+      } catch (e) {
+        // The folder could not be searched, ignore it.
       }
-    });
+    }
 
     // 3. Look for google-chrome & chromium executables by using the which command
     await Promise.all(
